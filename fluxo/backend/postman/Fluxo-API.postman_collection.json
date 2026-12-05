@@ -1,0 +1,293 @@
+{
+  "info": {
+    "name": "Fluxo API",
+    "description": "Collection da API Fluxo. Importe também Fluxo-local.postman_environment.json. Baseada nas rotas implementadas em Fluxo.API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Cadastrar cidadão",
+          "request": {
+            "method": "POST",
+            "description": "Cadastro público de cidadão. Esperado: 201 Created. Email duplicado: 409 Conflict. Troque o email de exemplo ao repetir.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Novo Cidadão\",\n  \"email\": \"cidadao.{{$timestamp}}@exemplo.com\",\n  \"senha\": \"Senha@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/register",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login cidadão seed",
+          "request": {
+            "method": "POST",
+            "description": "Esperado: 200 OK e JWT. O script salva automaticamente o campo token no environment ativo. Seed: ana.souza@email.com / Fiap@2026.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.souza@email.com\",\n  \"senha\": \"Fiap@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.token) pm.environment.set('token', body.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin seed",
+          "request": {
+            "method": "POST",
+            "description": "Use este login para chamar e finalizar senhas. Esperado: 200 OK e JWT com role Admin. Seed: admin@fluxo.gov.br / Fiap@2026.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@fluxo.gov.br\",\n  \"senha\": \"Fiap@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body && body.token) pm.environment.set('token', body.token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unidades",
+      "item": [
+        {
+          "name": "Listar unidades e serviços",
+          "request": {
+            "method": "GET",
+            "description": "Esperado: 200 OK com unidades ativas e vínculos de serviços.",
+            "url": "{{baseUrl}}/api/unidades",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Detalhar unidade",
+          "request": {
+            "method": "GET",
+            "description": "Esperado: 200 OK; 404 se não existir. unidadeId no environment começa em 1 conforme o seed.",
+            "url": "{{baseUrl}}/api/unidades/{{unidadeId}}",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Consultar ocupação",
+          "request": {
+            "method": "GET",
+            "description": "Esperado: 200 OK com leitura de ocupação mais recente, capacidade e histórico; 404 se unidade não existir.",
+            "url": "{{baseUrl}}/api/unidades/{{unidadeId}}/ocupacao",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atendimentos (JWT obrigatório)",
+      "item": [
+        {
+          "name": "Retirar senha",
+          "request": {
+            "method": "POST",
+            "description": "Requer login cidadão ou admin. Esperado: 201 Created. unidadeServicoId é o ID do vínculo TB_UNIDADE_SERVICO (1 a 8 no seed), não o ID de TB_SERVICO. Guarde o id retornado em atendimentoId.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeServicoId\": {{unidadeServicoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/atendimentos"
+          }
+        },
+        {
+          "name": "Minhas senhas ativas",
+          "request": {
+            "method": "GET",
+            "description": "Requer JWT. Esperado: 200 OK com senhas ativas do usuário autenticado.",
+            "url": "{{baseUrl}}/api/atendimentos/minhas-senhas"
+          }
+        },
+        {
+          "name": "Consultar posição na fila",
+          "request": {
+            "method": "GET",
+            "description": "Requer JWT. Esperado: 200 OK com posição e estimativa; 403 se a senha pertence a outro cidadão; 404 se não existir.",
+            "url": "{{baseUrl}}/api/atendimentos/{{atendimentoId}}"
+          }
+        },
+        {
+          "name": "Cancelar minha senha",
+          "request": {
+            "method": "DELETE",
+            "description": "Requer JWT e propriedade da senha. Cancela logicamente apenas status AGUARDANDO e preserva o historico. Esperado: 204 No Content; 403 para outro usuario; 404 inexistente; 409 para estado incompativel.",
+            "url": "{{baseUrl}}/api/atendimentos/{{atendimentoId}}"
+          }
+        },
+        {
+          "name": "Chamar senha (admin)",
+          "request": {
+            "method": "POST",
+            "description": "Faça login admin antes. Requer role Admin. Esperado: 200 OK com status CHAMADO; 403 sem perfil; 404 inexistente; 409 se não estiver aguardando.",
+            "url": "{{baseUrl}}/api/atendimentos/{{atendimentoId}}/chamar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Finalizar atendimento (admin)",
+          "request": {
+            "method": "PUT",
+            "description": "Faca login admin antes. Requer role Admin. Esperado: 200 OK com status FINALIZADO; repeticao permanece 200 sem duplicar auditoria; 403 sem perfil; 404 inexistente; 409 se nao estiver chamado/em atendimento.",
+            "url": "{{baseUrl}}/api/atendimentos/{{atendimentoId}}/finalizar",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sensores IoT",
+      "item": [
+        {
+          "name": "Registrar leitura do sensor",
+          "request": {
+            "method": "POST",
+            "description": "Requer X-Sensor-Api-Key com a variavel secreta sensorApiKey. Esperado: 201; 401 para chave ausente/invalida; 404 para hardware inexistente/inativo.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sensor-Api-Key",
+                "value": "{{sensorApiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identificadorHardware\": \"SENSOR-OCUP-001\",\n  \"valorMedido\": 98,\n  \"unidadeMedida\": \"pessoas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/sensores/leituras",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+[
+    {
+        "id": "8a172fe4906fcff9",
+        "type": "tab",
+        "label": "Fluxo Flow",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "8b1ec3ed697c1161",
+        "type": "function",
+        "z": "8a172fe4906fcff9",
+        "name": "function 1",
+        "func": "msg.topic = \"fiap/fluxo/unidade/1/ocupacao\";\nmsg.payload = JSON.stringify({\n    identificadorHardware: \"SENSOR-OCUP-001\",\n    valorMedido: Math.floor(Math.random() * 121),\n    unidadeMedida: \"pessoas\"\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 320,
+        "wires": [
+            [
+                "0315b9b483e6d77d"
+            ]
+        ]
+    },
+    {
+        "id": "0315b9b483e6d77d",
+        "type": "mqtt out",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c4777e3702c14294",
+        "x": 730,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "617f22733ffb0484",
+        "type": "mqtt in",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "topic": "fiap/fluxo/unidade/1/#",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "c4777e3702c14294",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 120,
+        "y": 480,
+        "wires": [
+            [
+                "9afb1b2e27a5fbf9"
+            ]
+        ]
+    },
+    {
+        "id": "9afb1b2e27a5fbf9",
+        "type": "json",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 330,
+        "y": 480,
+        "wires": [
+            [
+                "f40383d36d7a9a27"
+            ]
+        ]
+    },
+    {
+        "id": "bb59e5d295e20006",
+        "type": "inject",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 320,
+        "wires": [
+            [
+                "8b1ec3ed697c1161"
+            ]
+        ]
+    },
+    {
+        "id": "f40383d36d7a9a27",
+        "type": "function",
+        "z": "8a172fe4906fcff9",
+        "name": "function 2",
+        "func": "const key = env.get(\"SENSOR_API_KEY\");\n\nif (!key) {\n    node.error(\"SENSOR_API_KEY nao esta configurada no Node-RED\", msg);\n    return null;\n}\n\nmsg.headers = {\n    \"Content-Type\": \"application/json\",\n    \"X-Sensor-Api-Key\": key\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 520,
+        "y": 480,
+        "wires": [
+            [
+                "caab79ab59491e02"
+            ]
+        ]
+    },
+    {
+        "id": "caab79ab59491e02",
+        "type": "http request",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "method": "POST",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "http://localhost:5000/api/sensores/leituras",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 700,
+        "y": 480,
+        "wires": [
+            [
+                "ca4564ae9430d0b7"
+            ]
+        ]
+    },
+    {
+        "id": "ca4564ae9430d0b7",
+        "type": "debug",
+        "z": "8a172fe4906fcff9",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 900,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "11c8923d9ac3a0b0",
+        "type": "function",
+        "z": "8a172fe4906fcff9",
+        "name": "function 4",
+        "func": "msg.topic = \"fiap/fluxo/unidade/1/temperatura\";\nmsg.payload = JSON.stringify({\n    identificadorHardware: \"SENSOR-TEMP-001\",\n    valorMedido: Number((16 + Math.random() * 15).toFixed(1)),\n    unidadeMedida: \"C\"\n});\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 220,
+        "wires": [
+            [
+                "bf861d5b4254cb27"
+            ]
+        ]
+    },
+    {
+        "id": "bf861d5b4254cb27",
+        "type": "mqtt out",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "c4777e3702c14294",
+        "x": 730,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "0171ba8678d4733d",
+        "type": "inject",
+        "z": "8a172fe4906fcff9",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "10",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 220,
+        "wires": [
+            [
+                "11c8923d9ac3a0b0"
+            ]
+        ]
+    },
+    {
+        "id": "c4777e3702c14294",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "fluxo-nodered-fiap-2026",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]
